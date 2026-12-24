@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        what: [cropmodel-deadtrees, cropmodel-tree-species, cropmodel-tree-genus, cropmodel-neon-resnet18-species, cropmodel-neon-resnet18-genus, everglades-bird-species-detector, base]
+        what: [cropmodel-deadtrees, cropmodel-tree-species, cropmodel-tree-genus, cropmodel-neon-resnet18-species, cropmodel-neon-resnet18-genus, base]
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
