@@ -1,0 +1,19 @@
+name: cropmodel-parity
+on:
+  push:
+    branches: [cropmodel-parity]
+jobs:
+  parity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        what: [cropmodel-deadtrees, cropmodel-tree-species, cropmodel-tree-genus, cropmodel-neon-resnet18-species, cropmodel-neon-resnet18-genus, everglades-bird-species-detector, base]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv venv --python 3.12 && UV_TORCH_BACKEND=cpu uv pip install -q .
+      - run: .venv/bin/python scripts/cropmodel_parity.py ${{ matrix.what }}
+        env:
+          HF_HUB_DISABLE_PROGRESS_BARS: "1"
