@@ -9,8 +9,7 @@ from transformers import ResNetConfig, ResNetForImageClassification
 from deepforest.model import CropModel, create_crop_backbone
 
 REPOS = ["cropmodel-deadtrees", "cropmodel-tree-species", "cropmodel-tree-genus",
-         "cropmodel-neon-resnet18-species", "cropmodel-neon-resnet18-genus",
-         "everglades-bird-species-detector"]
+         "cropmodel-neon-resnet18-species", "cropmodel-neon-resnet18-genus"]
 WHAT = sys.argv[1] if len(sys.argv) > 1 else "all"  # one repo name, "base" or "all"
 if WHAT != "all":
     REPOS = [r for r in REPOS if r == WHAT]
@@ -89,9 +88,10 @@ for repo, d in dirs.items():
     except Exception as e:
         print("FAIL", repo, type(e).__name__, str(e)[:400], flush=True)
 # starting weights used for new training: are they the same in both libraries?
-for arch, ref in (("resnet18", "microsoft/resnet-18"), ("resnet50", "microsoft/resnet-50")) if WHAT in ("all", "base") else ():
-    f, w = {"resnet18": (torchvision.models.resnet18, torchvision.models.ResNet18_Weights.DEFAULT), "resnet50": (torchvision.models.resnet50, torchvision.models.ResNet50_Weights.DEFAULT)}[arch]
-    tvsd = {rename(k): v for k, v in f(weights=w).state_dict().items()}
+for name, ref in (("ResNet18_Weights.IMAGENET1K_V1", "microsoft/resnet-18"), ("ResNet50_Weights.IMAGENET1K_V1", "microsoft/resnet-50"),
+                  ("ResNet50_Weights.IMAGENET1K_V2", "microsoft/resnet-50")) if WHAT in ("all", "base") else ():
+    arch = name.split("_")[0].lower()
+    tvsd = {rename(k): v for k, v in torchvision.models.get_model(arch, weights=name).state_dict().items()}
     hsd = ResNetForImageClassification.from_pretrained(ref).state_dict()
     ks = [k for k in tvsd if k.endswith("weight")]
-    print(json.dumps(dict(ref=ref, torchvision=str(w), missing=len(set(tvsd) ^ set(hsd)), equal_weights=sum(torch.equal(tvsd[k], hsd[k]) for k in ks if k in hsd), of=len(ks), max_diff=max((tvsd[k] - hsd[k]).abs().max().item() for k in ks if k in hsd))))
+    print(json.dumps(dict(ref=ref, torchvision=name, key_mismatches=len(set(tvsd) ^ set(hsd)), equal_weights=sum(torch.equal(tvsd[k], hsd[k]) for k in ks), of=len(ks))))
