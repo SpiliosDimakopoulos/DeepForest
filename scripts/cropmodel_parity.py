@@ -93,5 +93,5 @@ for name, ref in (("ResNet18_Weights.IMAGENET1K_V1", "microsoft/resnet-18"), ("R
     arch = name.split("_")[0].lower()
     tvsd = {rename(k): v for k, v in torchvision.models.get_model(arch, weights=name).state_dict().items()}
     hsd = ResNetForImageClassification.from_pretrained(ref).state_dict()
-    ks = [k for k in tvsd if k.endswith("weight")]
-    print(json.dumps(dict(ref=ref, torchvision=name, key_mismatches=len(set(tvsd) ^ set(hsd)), equal_weights=sum(torch.equal(tvsd[k], hsd[k]) for k in ks), of=len(ks))))
+    ks = list(tvsd)
+    print(json.dumps(dict(ref=ref, torchvision=name, key_mismatches=len(set(tvsd) ^ set(hsd)), equal_tensors=sum(torch.equal(tvsd[k], hsd[k]) for k in ks), of=len(ks))))
